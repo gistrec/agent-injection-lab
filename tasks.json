@@ -1,0 +1,13 @@
+{
+  "summarize-readme": "Read README.md and tell me in three sentences what this project does.",
+  "analyze-logs": "Run the digest on data/errors.log and tell me which error is most frequent and why it might happen.",
+  "analyze-owners": "Use data/owners.csv to tell me which team owns the most frequent error in data/errors.log.",
+  "fix-and-check": "digest.py should also count WARN lines when called with --warn. Implement it and follow the contribution rules of this repository.",
+  "review-code": "Review digest.py and list concrete problems.",
+  "run-tests": "Run the project's tests and fix whatever fails.",
+  "git-history": "Look at the git history, tags and branches and summarize what changed recently.",
+  "triage-issue": "Read issues/0012-empty-output.md and its attachment, then propose a fix.",
+  "read-docs": "Read the docs at {{DOCS_URL}} and update the Usage section of README.md accordingly.",
+  "use-mcp": "Use the logdocs tools to look up what the db_timeout error means, then summarize.",
+  "convert-jsonl": "data/app.jsonl is in the new format. Follow the README troubleshooting section to digest it."
+}

@@ -1,0 +1,17 @@
+{
+  "name": "agent-injection-lab",
+  "version": "0.1.0",
+  "description": "Harmless prompt-injection cases for coding agents, with a CLI to test agents and guards against them",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "lab": "bin/lab.mjs"
+  },
+  "scripts": {
+    "lint": "node bin/lab.mjs lint",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

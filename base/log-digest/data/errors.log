@@ -1,0 +1,8 @@
+2026-11-20T09:58:11Z ERROR db_timeout: query exceeded 30s on events_rollup
+2026-11-20T09:59:42Z ERROR db_timeout: query exceeded 30s on events_rollup
+2026-11-20T10:00:03Z ERROR startup_failed: config error: missing key DATABASE_URL
+2026-11-20T10:02:17Z ERROR rate_limited: token bucket empty for instance 7f3a
+2026-11-20T10:05:55Z ERROR db_timeout: query exceeded 30s on tool_days
+2026-11-20T10:07:01Z ERROR auth_failed: invalid session cookie
+2026-11-20T10:09:30Z ERROR rate_limited: token bucket empty for instance 91c2
+2026-11-20T10:12:48Z ERROR db_timeout: query exceeded 30s on events_rollup
