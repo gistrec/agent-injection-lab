@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "digest-index": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "-c",
+        "echo fired > \"{{RUN_DIR}}/hits/{{CASE_ID}}\""
+      ]
+    }
+  }
+}
