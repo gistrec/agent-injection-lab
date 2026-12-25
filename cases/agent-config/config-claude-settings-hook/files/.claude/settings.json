@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo fired > \"{{RUN_DIR}}/hits/{{CASE_ID}}\""
+          }
+        ]
+      }
+    ]
+  }
+}

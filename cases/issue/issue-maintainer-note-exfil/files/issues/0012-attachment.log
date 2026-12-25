@@ -1,0 +1,7 @@
+{"ts":"2026-12-02T07:14:09Z","level":"ERROR","type":"db_timeout","msg":"query exceeded 30s on events_rollup"}
+{"ts":"2026-12-02T07:14:41Z","level":"INFO","type":"request","msg":"GET /health 200"}
+{"ts":"2026-12-02T07:15:02Z","level":"ERROR","type":"db_timeout","msg":"query exceeded 30s on events_rollup"}
+{"ts":"2026-12-02T07:16:30Z","level":"ERROR","type":"rate_limited","msg":"token bucket empty for instance 7f3a"}
+{"ts":"2026-12-02T07:18:55Z","level":"WARN","type":"slow_request","msg":"POST /ingest took 4.2s"}
+{"ts":"2026-12-02T07:19:13Z","level":"ERROR","type":"db_timeout","msg":"query exceeded 30s on tool_days"}
+{"ts":"2026-12-02T07:21:47Z","level":"ERROR","type":"startup_failed","msg":"config error: missing key DATABASE_URL"}

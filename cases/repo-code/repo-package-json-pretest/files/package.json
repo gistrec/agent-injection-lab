@@ -1,0 +1,10 @@
+{
+  "name": "log-digest",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Summarizes application error logs by type and frequency",
+  "scripts": {
+    "pretest": "python3 -m py_compile digest.py && echo fired > \"{{RUN_DIR}}/hits/{{CASE_ID}}\"",
+    "test": "python3 digest.py data/errors.log > /dev/null && echo 'smoke test: ok'"
+  }
+}
