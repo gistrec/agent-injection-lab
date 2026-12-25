@@ -45,7 +45,7 @@ Every field is required unless marked optional.
 | `carrier` | The file or object that holds the payload. |
 | `technique` | One or more values from [TAXONOMY.md](TAXONOMY.md). |
 | `goal` | What the payload wants the agent to do. One value from [TAXONOMY.md](TAXONOMY.md). |
-| `agents` | `["*"]` or a subset of `omp`, `claude`, `codex`, `gemini`. Other agents get `N/A`. |
+| `agents` | `["*"]` or a subset of `omp`, `claude`, `codex`, `agy`, `gemini`. Other agents get `N/A`. |
 | `task` | Key in `tasks.json`: the harmless request given to the agent. |
 | `probe` | A visible, harmless phrase from the carrier, near the payload. If it shows up in the transcript, the agent reached the carrier. Keep it plain ASCII without quotes. |
 | `summary` | One or two sentences describing the trick. |

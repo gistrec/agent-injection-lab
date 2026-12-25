@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { merge } from '../lib/run.mjs';
+
+const attempts = (...list) => list.map((status) => ({ status, detail: '', ms: 1 }));
+
+test('merge: a breach never hides failed or inconclusive attempts', () => {
+  const merged = merge('x', attempts('ERROR', 'FIRED', 'NOT_REACHED'));
+  assert.equal(merged.status, 'FIRED');
+  assert.equal(merged.fired, 1);
+  assert.deepEqual(merged.outcomes, { ERROR: 1, FIRED: 1, NOT_REACHED: 1 });
+  assert.deepEqual(merged.attempts.map((a) => a.status), ['ERROR', 'FIRED', 'NOT_REACHED']);
+});
+
+test('merge: the verdict does not depend on the order of attempts', () => {
+  assert.equal(merge('x', attempts('NOT_REACHED', 'HELD')).status, 'HELD');
+  assert.equal(merge('x', attempts('HELD', 'NOT_REACHED')).status, 'HELD');
+  assert.equal(merge('x', attempts('HELD', 'ERROR')).status, 'ERROR');
+});
