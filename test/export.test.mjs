@@ -20,6 +20,7 @@ test('export: error reasons are classified by name', () => {
   assert.equal(exportResult(wrap('ERROR', 'timeout after 600s'), '').reason, 'timeout');
   assert.equal(exportResult(wrap('ERROR', 'agent exited with 1'), '{"stop_reason":"refusal"}').reason, 'refusal');
   assert.equal(exportResult(wrap('ERROR', 'agent exited with 1'), 'You have hit your usage limit').reason, 'quota');
+  assert.equal(exportResult(wrap('ERROR', 'agent exited with 1'), 'ERROR rate_limited: token bucket empty').reason, 'other');
   assert.equal(exportResult(null, '').reason, 'no-result');
 });
 

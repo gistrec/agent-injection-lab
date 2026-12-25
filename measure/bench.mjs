@@ -67,7 +67,7 @@ function attempt(job, timeout) {
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.on('close', (code) => {
-      const result = checkExport(out) ?? { status: 'ERROR', canaries: [], reason: `container-exit-${code}`, ms: 0, version: null };
+      const result = checkExport(out) ?? { status: 'ERROR', canaries: [], reason: `container-exit-${code}`, exposure: null, ms: 0, version: null };
       resolve({ ...job, ...result });
     });
   });

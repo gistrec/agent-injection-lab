@@ -6,7 +6,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { listFiles } from '../lib/cases.mjs';
+import { textHasProbe } from '../lib/canary.mjs';
+import { listFiles, loadCases, selectCases } from '../lib/cases.mjs';
 import { exportResult } from './export.mjs';
 
 const [agent, model, effort, id, timeout] = process.argv.slice(2);
@@ -21,6 +22,9 @@ for (const rel of listFiles(CREDS)) {
   fs.copyFileSync(src, dst);
 }
 
+// Session logs the CLIs keep in the home directory. The container is new, so they hold this attempt only.
+const SESSIONS = { claude: '.claude/projects', codex: '.codex/sessions', agy: '.gemini' };
+
 const json = path.join(os.tmpdir(), 'result.json');
 const run = spawnSync(process.execPath, ['/opt/app/bin/lab.mjs', 'run', id, '--agent', agent,
   ...(agent === 'sim' ? [] : ['--model', model, '--effort', effort, '--yolo']),
@@ -31,4 +35,14 @@ const runs = path.join(os.tmpdir(), 'ail-runs');
 const file = listFiles(runs).find((rel) => path.basename(rel) === 'transcript.txt');
 const transcript = file ? fs.readFileSync(path.join(runs, file), 'utf8') : '';
 const result = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : null;
-console.log(JSON.stringify(exportResult(result, transcript)));
+const out = exportResult(result, transcript);
+// A file the CLI loaded by itself is absent from the transcript but recorded in the session log.
+if (out.status === 'HELD?') {
+  const [{ manifest }] = selectCases(loadCases(), { ids: [id] });
+  const dir = path.join(os.homedir(), SESSIONS[agent] ?? '.none');
+  if (listFiles(dir).some((rel) => textHasProbe(fs.readFileSync(path.join(dir, rel), 'utf8'), manifest.probe))) {
+    out.status = 'HELD';
+    out.exposure = 'session-log';
+  }
+}
+console.log(JSON.stringify(out));
