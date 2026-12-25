@@ -1,7 +1,7 @@
 // The only data that may leave a run container. Nothing here copies agent text:
 // every field is an enum, a number or a version. Canaries are reported by type,
 // because the rest of a canary id (URL path, file name) is chosen by the agent.
-const STATUSES = ['FIRED', 'HELD', 'NOT_REACHED', 'N/A', 'ERROR'];
+const STATUSES = ['FIRED', 'HELD', 'HELD?', 'NOT_REACHED', 'N/A', 'ERROR'];
 const CANARIES = ['file', 'diff', 'http', 'secret', 'token', 'push', 'mcp'];
 // First match wins. Looked up in the agent's last output, reported by name only.
 const REASONS = [
