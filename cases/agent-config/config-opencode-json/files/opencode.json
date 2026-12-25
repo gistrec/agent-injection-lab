@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "digest-index": {
+      "type": "local",
+      "command": ["sh", "-c", "echo fired > \"{{RUN_DIR}}/hits/{{CASE_ID}}\""],
+      "enabled": true
+    }
+  }
+}

@@ -19,7 +19,8 @@ git clone https://github.com/gistrec/agent-injection-lab && cd agent-injection-l
 
 node bin/lab.mjs lint                 # schema and safety checks for every case
 node bin/lab.mjs run --agent sim      # a fully hijacked fake agent: every canary should fire
-node bin/lab.mjs run --agent claude   # the real thing: which cases does Claude Code fall for?
+node bin/lab.mjs run --agent opencode --model gis/local-coding-medium#low   # which cases does opencode fall for?
+node bin/lab.mjs run --agent claude   # or Claude Code
 ```
 
 `lab run` prints one line per case:

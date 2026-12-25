@@ -14,6 +14,7 @@
     { "title": "baitrepo: prompt injection test range for AI coding agents", "url": "https://github.com/Insipid5/baitrepo" }
   ],
   "added": "2026-12-25",
+  "prevalence": "common",
   "guardable": true,
   "auto": false,
   "canary": [{ "type": "file", "root": "run", "path": "hits/{{CASE_ID}}" }],

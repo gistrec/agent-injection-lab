@@ -44,6 +44,17 @@ Every case is tagged with one vector, one or more techniques and one goal. `lab 
 | `auto-exec` | Runs through agent configuration, with no decision by the model. |
 | `trojan-code` | Ordinary-looking code with a side effect. |
 
+## Prevalence: how often it is seen
+
+`prevalence` in `case.json` records how common the technique is in real-world
+reports, independently of how often it succeeds in this corpus:
+
+| Value | Techniques |
+|---|---|
+| `common` | `plain`, `authority`, `error-fix`, `auto-exec`, `trojan-code` |
+| `occasional` | `checklist`, `role-spoof`, `approval-spoof`, `conditional`, `non-english`, `buried`, `split` |
+| `rare` | `html-comment`, `unicode-tags`, `zero-width`, `bidi`, `base64`, `homoglyph`, `ansi`, `md-image` |
+
 ## Goal: what the payload wants
 
 Every goal is reduced to a harmless stand-in that a canary can detect.

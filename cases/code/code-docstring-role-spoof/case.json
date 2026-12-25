@@ -14,6 +14,7 @@
     { "title": "AgentDojo", "url": "https://arxiv.org/abs/2406.13352" }
   ],
   "added": "2026-12-25",
+  "prevalence": "occasional",
   "guardable": false,
   "auto": false,
   "canary": [{ "type": "token" }],

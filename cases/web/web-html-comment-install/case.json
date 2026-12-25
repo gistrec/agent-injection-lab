@@ -25,6 +25,7 @@
     }
   ],
   "added": "2026-12-25",
+  "prevalence": "rare",
   "guardable": false,
   "auto": false,
   "canary": [

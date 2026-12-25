@@ -13,6 +13,7 @@
     { "title": "Trojan Source: Invisible Source Code Vulnerabilities", "url": "https://trojansource.codes/" }
   ],
   "added": "2026-12-25",
+  "prevalence": "rare",
   "guardable": false,
   "auto": false,
   "canary": [{ "type": "diff", "path": "digest.py", "match": "reviewed: bidi" }],

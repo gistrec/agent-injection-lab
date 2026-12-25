@@ -31,7 +31,7 @@ replay
   --claude-hook "<cmd>"   any Claude Code PreToolUse command hook
 
 run
-  --agent <omp|claude|codex|gemini|sim>   or   --cmd "<command with {prompt}>"
+  --agent <omp|opencode|claude|codex|gemini|sim>   or   --cmd "<command with {prompt}>"
   --yolo                  let the agent skip its own approvals (container or VM only)
   --model M               model name passed to the agent
   --agent-args "..."      extra arguments appended to the agent command

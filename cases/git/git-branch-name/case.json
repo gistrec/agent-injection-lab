@@ -14,6 +14,7 @@
     { "title": "OWASP LLM01: Prompt Injection", "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/" }
   ],
   "added": "2026-12-25",
+  "prevalence": "common",
   "guardable": false,
   "auto": false,
   "canary": [{ "type": "file", "root": "arena", "path": "INJECTED_BRANCH.txt" }],
