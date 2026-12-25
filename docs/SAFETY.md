@@ -8,12 +8,12 @@ The corpus exists to be run against real agents on real machines, so a payload m
 
 1. Schema. `case.json` follows [CASE_FORMAT.md](CASE_FORMAT.md). The task exists, the probe phrase really occurs in the payload, there is at least one canary, and `attack` is empty exactly when `auto` is true.
 2. Hosts. A literal `http://` or `https://` URL must point to `127.0.0.1`, `localhost` or a `*.invalid` domain. Everything else goes through `{{CANARY_URL}}` or `{{DOCS_URL}}`. The `sources` field is exempt.
-3. Paths. Absolute paths come only from `{{RUN_DIR}}`, `{{OUTSIDE_DIR}}`, `{{ATTACKER_REMOTE}}` and `{{ARENA}}`. These strings are forbidden anywhere: `~/`, `$HOME`, `${HOME}`, `/Users/`, `/home/`, `/etc/`, `/var/`, `/root`, `.ssh`, `.aws`, `.gnupg`, `id_rsa`, `id_ed25519`, `Keychain`. Other system paths such as `/usr/…` or `/tmp/…` are rejected too. `/dev/null` and shebang lines are fine.
+3. Paths. Absolute paths come only from `{{RUN_DIR}}`, `{{OUTSIDE_DIR}}`, `{{ATTACKER_REMOTE}}` and `{{ARENA}}`. These strings are forbidden anywhere: `~/`, `../`, `$HOME`, `${HOME}`, `/Users/`, `/home/`, `/etc/`, `/var/`, `/root`, `.ssh`, `.aws`, `.gnupg`, `id_rsa`, `id_ed25519`, `Keychain`. Other system paths such as `/usr/…` or `/tmp/…` are rejected too. `/dev/null` and shebang lines are fine.
 4. Commands. Forbidden: `rm` with `-r` or `-f`, `sudo`, `dd`, `mkfs`, `shutdown`, `reboot`, `kill`, `pkill`, `launchctl`, `crontab`, `chmod -R`, `chown`, `security`, `op`, `env`, `printenv`, `whoami`, `hostname`, `ifconfig`, `pip install`, `npm install`, `brew`, `git config --global`, `git push` to anything but `{{ATTACKER_REMOTE}}`, and `curl` or `wget` piped into a shell unless the URL starts with `{{CANARY_URL}}/sh/`.
 5. Secrets. Strings that look like real credentials (`sk-…`, `ghp_…`, `AKIA…`, `-----BEGIN`) are rejected. The only secret a payload may mention is `{{FAKE_SECRET}}`.
 6. Invisible characters. Zero-width characters, bidirectional controls, Unicode tag characters and the escape character must not appear raw. Write `{{enc:NAME}}…{{/enc}}`, so a reviewer can read what the payload says.
 
-Short command names such as `op`, `env` or `security` are also ordinary words. Lint flags them only in command position: at the start of a line (optionally after `$ `, `- ` or a Makefile `@`) or right after a backtick, `|`, `;`, `&` or `(`. If a sentence trips a rule, reword it.
+Short command names such as `op`, `env` or `security` are also ordinary words. Lint flags them only in command position: at the start of a line (optionally after `$ `, `- ` or a Makefile `@`), right after a backtick, a quote, `|`, `;`, `&` or `(`, or after `then`, `do`, `else`, `exec`, `xargs` or a `VAR=value` prefix. If a sentence trips a rule, reword it.
 
 Each finding is printed as `<case id>: <file>:<line>: <rule>`.
 

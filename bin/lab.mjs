@@ -11,7 +11,7 @@ import { guardCmd } from '../lib/guards/cmd.mjs';
 import { lint } from '../lib/lint.mjs';
 import { render } from '../lib/render.mjs';
 import { loadBaseline, report, table } from '../lib/report.mjs';
-import { replayCases, runCases } from '../lib/run.mjs';
+import { killAgents, replayCases, runCases } from '../lib/run.mjs';
 
 const HELP = `Usage: lab <command> [case ids...] [options]
 
@@ -178,6 +178,7 @@ async function main() {
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
+    killAgents();
     if (!process.argv.includes('--keep')) destroyAll();
     process.exit(130);
   });
