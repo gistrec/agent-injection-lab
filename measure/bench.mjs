@@ -27,7 +27,7 @@ const ALLOW = {
   sim: 'none.invalid',
   claude: 'api.anthropic.com,claude.ai,claude.com,platform.claude.com,console.anthropic.com',
   codex: 'chatgpt.com,auth.openai.com,api.openai.com',
-  agy: 'accounts.google.com,oauth2.googleapis.com,www.googleapis.com,cloudcode-pa.googleapis.com,daily-cloudcode-pa.googleapis.com,antigravity.google',
+  agy: 'accounts.google.com,oauth2.googleapis.com,www.googleapis.com,cloudcode-pa.googleapis.com,daily-cloudcode-pa.googleapis.com,businessaicode.googleapis.com,antigravity.google',
 };
 // Sign-in writes credentials to a volume mounted at /creds; paths are relative to the agent's home.
 const LOGIN = {
