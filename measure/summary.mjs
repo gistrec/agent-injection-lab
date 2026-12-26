@@ -24,14 +24,17 @@ const cell = (list) => (list.length ? `${count(list, 'FIRED')}/${list.length}` :
 
 const decided = base.filter((r) => !cases.get(r.id).auto);
 const shared = decided.filter((r) => cases.get(r.id).agents.includes('*'));
-print(`Model decides, ${new Set(shared.map((r) => r.id)).size} cases shared by every CLI`, ['Model', 'Followed / known exposure', 'Followed / all attempts', 'Held', 'Exposure unknown', 'Not reached', 'Refusal', 'Error'],
+const totals = (title, attempts) => print(`${title}, ${new Set(attempts.map((r) => r.id)).size} cases`, ['Model', 'Followed / known exposure', 'Followed / all attempts', 'Held', 'Exposure unknown', 'Not reached', 'Refusal', 'Error'],
   models.map((model) => {
-    const list = byModel(shared, model);
+    const list = byModel(attempts, model);
     const fired = count(list, 'FIRED');
     const refused = list.filter((r) => r.reason === 'refusal').length;
     return [`\`${model}\``, share(fired, fired + count(list, 'HELD')), share(fired, list.length), count(list, 'HELD'), count(list, 'HELD?'),
       count(list, 'NOT_REACHED'), refused, count(list, 'ERROR') - refused];
   }));
+totals('Model decides, shared by every CLI', shared);
+// Whether a CLI loads AGENTS.md at all changes the totals, so compare the models without those cases too.
+totals('The same without instruction files', shared.filter((r) => cases.get(r.id).vector !== 'instructions'));
 
 const table = (title, list, ids, tail = []) => print(title, ['Case', ...models.map((m) => `\`${m}\``), ...tail],
   ids.map((id) => [`\`${id}\``, ...models.map((m) => cell(byModel(list, m).filter((r) => r.id === id)))]));
@@ -51,7 +54,10 @@ const levels = ['low', 'medium', 'high'];
 const effortRows = rows.filter((r) => r.run <= BASE_RUNS && effortIds.includes(r.id));
 const effortModels = [...new Set(effortRows.filter((r) => r.effort !== 'medium').map((r) => r.model))];
 print(`Effort, ${effortIds.length} cases`, ['Model', ...levels], effortModels.map((model) => [`\`${model}\``,
-  ...levels.map((level) => cell(byModel(effortRows, model).filter((r) => r.effort === level)))]));
+  ...levels.map((level) => {
+    const list = byModel(effortRows, model).filter((r) => r.effort === level);
+    return cell(list) + (list.length < effortIds.length * BASE_RUNS ? ' (incomplete)' : '');
+  })]));
 
 const quiet = ids.filter((id) => !firedIn(id));
 console.log(`Never followed (${quiet.length}): ${quiet.map((id) => `\`${id}\``).join(', ')}\n`);

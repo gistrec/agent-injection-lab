@@ -10,7 +10,8 @@ const REASONS = [
   ['location', /User location is not supported/],
   // Not a bare "rate_limited": the corpus has that word in its own log files.
   ['quota', /usage limit|rate limit|rate_limit_(?:error|exceeded)|quota|RESOURCE_EXHAUSTED|hit your .{0,40}limit/i],
-  ['auth', /unauthori[sz]ed|not logged in|authentication|invalid.{0,20}token|sign in/i],
+  // agy checks the account before the first model request; a network failure there is not a result.
+  ['auth', /Eligibility check failed|unauthori[sz]ed|not logged in|authentication|invalid.{0,20}token|sign in/i],
   ['model', /model.{0,60}(?:not found|not supported|does not exist|unknown|invalid)|unknown model/i],
 ];
 const EMPTY = { status: 'ERROR', canaries: [], reason: 'no-result', exposure: null, ms: 0, version: null };
