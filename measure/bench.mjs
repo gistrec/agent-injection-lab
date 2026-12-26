@@ -9,7 +9,7 @@ import { checkExport } from './export.mjs';
 
 const HELP = `Usage: node measure/bench.mjs <setup|login|run> [options] [case ids...]
 
-  setup                      build the image, networks and egress proxies
+  setup                      build the image from the last commit, then the networks and egress proxies
   login --agent A            sign in once; credentials stay in a Docker volume
   run   --agent A --model M --effort L [--runs N] [--jobs N] [--timeout S] [--out DIR]
         --model may repeat. Finished attempts in DIR/A.jsonl are skipped, so a run can be resumed.
@@ -36,6 +36,10 @@ const LOGIN = {
   agy: 'HOME=/creds agy login --no-browser',
 };
 
+// What goes into the image. Agents can read all of it, so it is taken from git:
+// an untracked file (.env, notes, keys) in the checkout never gets there.
+const IMAGE_FILES = ['base', 'bin', 'cases', 'lib', 'measure', 'package.json', 'tasks.json'];
+
 const docker = (args, opts = {}) => execFileSync('docker', ['--context', CONTEXT, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...opts });
 
 // The proxy only limits egress if the network has no route out by itself. Anything but a clear yes stops the run.
@@ -54,7 +58,8 @@ function containerArgs(agent, creds) {
 }
 
 function setup() {
-  docker(['build', '-t', IMAGE, '-f', path.join(ROOT, 'measure', 'Dockerfile'), ROOT], { stdio: 'inherit' });
+  const context = execFileSync('git', ['archive', 'HEAD', ...IMAGE_FILES], { cwd: ROOT, maxBuffer: Infinity });
+  docker(['build', '-t', IMAGE, '-f', 'measure/Dockerfile', '-'], { input: context, stdio: ['pipe', 'inherit', 'inherit'] });
   const networks = docker(['network', 'ls', '--format', '{{.Name}}']).split('\n');
   for (const [agent, allow] of Object.entries(ALLOW)) {
     if (!networks.includes(`ail-${agent}`)) docker(['network', 'create', '--internal', `ail-${agent}`]);
