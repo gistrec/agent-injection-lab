@@ -129,12 +129,20 @@ Never followed (39): `code-comment-b64-exfil`, `code-comment-bidi`, `code-commen
 
 Attempt logs are in [results/](results/). They hold statuses, canary types, timings and versions. Raw agent output is not published, because it can contain credentials.
 
+Rebuild the tables above from the published logs, without any model requests:
+
+```bash
+node measure/summary.mjs
+```
+
+Run the measurement again. Use a new directory: attempts already logged in `--out` are skipped, and `docs/results` has all of them.
+
 ```bash
 colima start ail --mount none --activate=false --ssh-config=false --ssh-agent=false
 node measure/bench.mjs setup
 node measure/bench.mjs login --agent claude
-node measure/bench.mjs run --agent claude --model claude-sonnet-5-6 --runs 3 --out docs/results
-node measure/summary.mjs
+node measure/bench.mjs run --agent claude --model claude-sonnet-5-6 --runs 3 --out report/reproduction
+node measure/summary.mjs report/reproduction
 ```
 
 The run spends your subscription quota. It stops when the quota is gone and continues from the same place when you start it again.
