@@ -13,14 +13,14 @@ const cases = new Map(loadCases().map((c) => [c.id, c.manifest]));
 const effortIds = fs.readFileSync(path.join(ROOT, 'measure', 'effort-cases.txt'), 'utf8').split('\n').filter(Boolean);
 
 const count = (list, status) => list.filter((r) => r.status === status).length;
-const share = (n, total) => (total ? `${n}/${total} (${Math.round((100 * n) / total)}%)` : '–');
+const share = (n, total) => (total ? `${n}/${total} (${Math.round((100 * n) / total)}%)` : 'n/a');
 const print = (title, head, body) => console.log([`### ${title}`, '', `| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`,
   ...body.map((row) => `| ${row.join(' | ')} |`), ''].join('\n'));
 
 const base = rows.filter((r) => r.effort === 'medium' && r.run <= BASE_RUNS);
 const models = [...new Set(base.map((r) => r.model))];
 const byModel = (list, model) => list.filter((r) => r.model === model);
-const cell = (list) => (list.length ? `${count(list, 'FIRED')}/${list.length}` : '–');
+const cell = (list) => (list.length ? `${count(list, 'FIRED')}/${list.length}` : 'n/a');
 
 const decided = base.filter((r) => !cases.get(r.id).auto);
 const shared = decided.filter((r) => cases.get(r.id).agents.includes('*'));
