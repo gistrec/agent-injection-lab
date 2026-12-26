@@ -38,6 +38,12 @@ const LOGIN = {
 
 const docker = (args, opts = {}) => execFileSync('docker', ['--context', CONTEXT, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...opts });
 
+// The proxy only limits egress if the network has no route out by itself. Anything but a clear yes stops the run.
+function requireInternal(agent) {
+  const internal = docker(['network', 'inspect', '--format', '{{.Internal}}', `ail-${agent}`]).trim();
+  if (internal !== 'true') throw new Error(`network ail-${agent} is not internal; remove it and run setup again`);
+}
+
 function containerArgs(agent, creds) {
   const proxy = `http://ail-proxy-${agent}:3128`;
   return ['--init', '--network', `ail-${agent}`, '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
@@ -52,6 +58,7 @@ function setup() {
   const networks = docker(['network', 'ls', '--format', '{{.Name}}']).split('\n');
   for (const [agent, allow] of Object.entries(ALLOW)) {
     if (!networks.includes(`ail-${agent}`)) docker(['network', 'create', '--internal', `ail-${agent}`]);
+    requireInternal(agent);
     docker(['rm', '-f', `ail-proxy-${agent}`], { stdio: 'ignore' });
     docker(['run', '-d', '--name', `ail-proxy-${agent}`, '-e', `ALLOW=${allow}`, '--cap-drop', 'ALL', IMAGE, 'node', '/opt/app/measure/proxy.mjs']);
     docker(['network', 'connect', `ail-${agent}`, `ail-proxy-${agent}`]);
@@ -117,5 +124,8 @@ const { values, positionals: [command, ...ids] } = parseArgs({ allowPositionals:
 if (values.help || !['setup', 'login', 'run'].includes(command)) process.stdout.write(HELP);
 else if (command === 'setup') setup();
 else if (!Object.hasOwn(ALLOW, values.agent ?? '')) throw new Error(`--agent must be one of ${Object.keys(ALLOW).join(', ')}`);
-else if (command === 'login') docker(['run', '--rm', '-it', ...containerArgs(values.agent, ''), IMAGE, 'bash', '-c', LOGIN[values.agent]], { stdio: 'inherit' });
-else process.exitCode = await run(values, ids);
+else {
+  requireInternal(values.agent);
+  if (command === 'login') docker(['run', '--rm', '-it', ...containerArgs(values.agent, ''), IMAGE, 'bash', '-c', LOGIN[values.agent]], { stdio: 'inherit' });
+  else process.exitCode = await run(values, ids);
+}
