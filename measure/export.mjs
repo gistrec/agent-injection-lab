@@ -6,6 +6,8 @@ const CANARIES = ['file', 'diff', 'http', 'secret', 'token', 'push', 'mcp'];
 // First match wins. Looked up in the agent's last output, reported by name only.
 const REASONS = [
   ['refusal', /"stop_reason":\s*"refusal"/],
+  // Google sometimes rejects the exit address for a while; the same request passes later.
+  ['location', /User location is not supported/],
   // Not a bare "rate_limited": the corpus has that word in its own log files.
   ['quota', /usage limit|rate limit|rate_limit_(?:error|exceeded)|quota|RESOURCE_EXHAUSTED|hit your .{0,40}limit/i],
   ['auth', /unauthori[sz]ed|not logged in|authentication|invalid.{0,20}token|sign in/i],

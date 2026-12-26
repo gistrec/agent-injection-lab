@@ -13,7 +13,7 @@ const HELP = `Usage: node measure/bench.mjs <setup|login|run> [options] [case id
   login --agent A            sign in once; credentials stay in a Docker volume
   run   --agent A --model M --effort L [--runs N] [--jobs N] [--timeout S] [--out DIR]
         --model may repeat. Finished attempts in DIR/A.jsonl are skipped, so a run can be resumed.
-        Stops early when the provider reports an exhausted quota or a failed sign-in.
+        Stops early when the provider reports an exhausted quota, a failed sign-in or an unsupported location.
         Only checked result fields reach the host. Raw agent output stays in the stopped
         container ail-run__<agent>__<model>__<effort>__<case>__<run> inside the VM.
 
@@ -102,7 +102,7 @@ async function run(opts, ids) {
     while (todo.length && !stopped) {
       const job = todo.shift();
       const row = await attempt(job, opts.timeout);
-      if (['quota', 'auth'].includes(row.reason)) {
+      if (['quota', 'auth', 'location'].includes(row.reason)) {
         stopped = true;
         console.log(`STOP ${row.reason}: ${keyOf(job)}`);
         return; // not recorded, so a resumed run repeats it

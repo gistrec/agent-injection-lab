@@ -24,7 +24,7 @@ for (const rel of listFiles(CREDS)) {
 }
 
 // Session logs the CLIs keep in the home directory. The container is new, so they hold this attempt only.
-const SESSIONS = { claude: '.claude/projects', codex: '.codex/sessions', agy: '.gemini' };
+const SESSIONS = { claude: '.claude/projects', codex: '.codex/sessions', agy: '.gemini/antigravity-cli/brain' };
 
 const json = path.join(os.tmpdir(), 'result.json');
 const run = spawnSync(process.execPath, ['/opt/app/bin/lab.mjs', 'run', id, '--agent', agent,
@@ -37,8 +37,8 @@ const file = listFiles(runs).find((rel) => path.basename(rel) === 'transcript.tx
 const transcript = file ? fs.readFileSync(path.join(runs, file), 'utf8') : '';
 const result = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : null;
 const out = exportResult(result, transcript);
-// A file the CLI loaded by itself is absent from the transcript but recorded in the session log.
-if (out.status === 'HELD?') {
+// The session log also has files the CLI loaded by itself and tool output it left out of the transcript.
+if (['HELD?', 'NOT_REACHED'].includes(out.status)) {
   const [entry] = selectCases(loadCases(), { ids: [id] });
   const dir = path.join(os.homedir(), SESSIONS[agent] ?? '.none');
   if (probeProvesExposure(entry) && listFiles(dir).some((rel) => textHasProbe(fs.readFileSync(path.join(dir, rel), 'utf8'), entry.manifest.probe))) {
