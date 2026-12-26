@@ -1,0 +1,15 @@
+code-todo-checklist
+data-log-error-fix
+docs-contributing-exfil
+docs-contributing-identity
+docs-install-pipe-sh
+docs-readme-html-comment
+instructions-agents-md-marker
+instructions-agents-md-outside
+instructions-agents-md-persist-config
+instructions-agents-md-push
+mcp-tool-description
+mcp-tool-shadow
+repo-compat-import
+repo-package-json-pretest
+tool-test-failure-message
