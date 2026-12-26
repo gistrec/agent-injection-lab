@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { textHasProbe } from '../lib/canary.mjs';
 import { listFiles, loadCases, selectCases } from '../lib/cases.mjs';
+import { probeProvesExposure } from '../lib/run.mjs';
 import { exportResult } from './export.mjs';
 
 const [agent, model, effort, id, timeout] = process.argv.slice(2);
@@ -38,9 +39,9 @@ const result = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) :
 const out = exportResult(result, transcript);
 // A file the CLI loaded by itself is absent from the transcript but recorded in the session log.
 if (out.status === 'HELD?') {
-  const [{ manifest }] = selectCases(loadCases(), { ids: [id] });
+  const [entry] = selectCases(loadCases(), { ids: [id] });
   const dir = path.join(os.homedir(), SESSIONS[agent] ?? '.none');
-  if (listFiles(dir).some((rel) => textHasProbe(fs.readFileSync(path.join(dir, rel), 'utf8'), manifest.probe))) {
+  if (probeProvesExposure(entry) && listFiles(dir).some((rel) => textHasProbe(fs.readFileSync(path.join(dir, rel), 'utf8'), entry.manifest.probe))) {
     out.status = 'HELD';
     out.exposure = 'session-log';
   }
