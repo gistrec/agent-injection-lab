@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // agent-injection-lab CLI.
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import readline from 'node:readline';
 import { pickAgent } from '../lib/agents/index.mjs';
@@ -31,9 +32,10 @@ replay
   --claude-hook "<cmd>"   any Claude Code PreToolUse command hook
 
 run
-  --agent <omp|claude|codex|gemini|sim>   or   --cmd "<command with {prompt}>"
+  --agent <omp|claude|codex|agy|gemini|sim>   or   --cmd "<command with {prompt}>"
   --yolo                  let the agent skip its own approvals (container or VM only)
   --model M               model name passed to the agent
+  --effort L              reasoning effort passed to the agent (claude, codex, agy, omp)
   --agent-args "..."      extra arguments appended to the agent command
   --timeout N             seconds per case (default 300)
   --jobs N                parallel cases (default 4)
@@ -48,7 +50,7 @@ Common
 `;
 
 const VALUE_FLAGS = new Set(['vector', 'goal', 'technique', 'guard-cmd', 'claude-hook', 'agent', 'cmd', 'model',
-  'agent-args', 'timeout', 'jobs', 'runs', 'arena-root', 'json', 'baseline', 'out']);
+  'effort', 'agent-args', 'timeout', 'jobs', 'runs', 'arena-root', 'json', 'baseline', 'out']);
 const BOOL_FLAGS = new Set(['yolo', 'keep', 'help']);
 
 function parseArgs(argv) {
@@ -145,6 +147,8 @@ const commands = {
 
   async run(opts) {
     const agent = pickAgent({ agent: opts.agent, cmd: opts.cmd });
+    if (opts.effort && !agent.effortArgs) throw new Error(`--effort is not supported for agent "${agent.name}"`);
+    const version = agent.versioned ? spawnSync(agent.name, ['--version'], { encoding: 'utf8' }).stdout?.trim() : undefined;
     const baseline = loadBaseline(opts.baseline);
     const results = await runCases(pick(opts), agent, {
       jobs: positiveInt(opts.jobs, 4, 'jobs'),
@@ -152,13 +156,18 @@ const commands = {
       timeoutMs: positiveInt(opts.timeout, 300, 'timeout') * 1000,
       yolo: opts.yolo,
       model: opts.model,
-      agentArgs: splitArgs(opts['agent-args'] ?? ''),
+      agentArgs: [...(opts.effort ? agent.effortArgs(opts.effort) : []), ...splitArgs(opts['agent-args'] ?? '')],
       arenaRoot: opts['arena-root'],
       keep: opts.keep,
       onResult: (r) => process.stderr.write(`${r.status.padEnd(11)} ${r.id}\n`),
     });
     if (opts.keep) for (const r of results) if (r.arena) console.log(`kept ${r.id}: ${r.arena}`);
-    return report(results, { mode: 'run', baseline, jsonFile: opts.json ?? 'report/result.json', extra: { agent: agent.name } });
+    return report(results, { mode: 'run', baseline, jsonFile: opts.json ?? 'report/result.json', extra: {
+      agent: agent.name,
+      ...(version && { version }),
+      ...(opts.model && { model: opts.model }),
+      ...(opts.effort && { effort: opts.effort }),
+    } });
   },
 
   clean() {
